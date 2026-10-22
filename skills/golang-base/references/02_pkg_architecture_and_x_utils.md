@@ -5,7 +5,7 @@
 ```text
 pkg/                                           # 全局公共基础设施与契约底座
 ├── enums/                                     # 【一级收紧：领域枚举】(二级单层分文件，package enums)
-├── types/                                     # 【一级收紧：通用实体】(paging.go 分页实体)
+├── schema/                                    # 【一级收紧：通用契约模型】(paging.go 分页实体, filter.go 过滤模型)
 ├── errorx/                                    # 【一级收紧：统一错误】(codes.go 错误码与因果包装)
 ├── ctxdata/                                   # 【一级收紧：上下文层】(私有 Context Key 与类型安全 Getter/Setter)
 ├── util/                                      # 【一级收紧：工具箱】(强制二级嵌套独立包，统一 *x 风格)
@@ -18,7 +18,9 @@ pkg/                                           # 全局公共基础设施与契�
 └── middleware/                                # 【一级收紧：中间件】(jwt, trace, recovery)
 ```
 
-> **采用 `*x` 风格的核心价值**：短促精炼、杜绝 `maputil` 挤压拼接、彻底规避与 Go 1.21+ 官方标准库 `slices`、`maps`、`strings`、`time` 产生命名遮蔽（Shadowing）。
+> **命名决策黄金法则**：
+> 1. **采用 `pkg/schema` 坚决弃用 `pkg/types`**：在微服务架构（如 go-zero）中，代码生成器生成的 HTTP/RPC DTO 默认位于 `internal/types`。若基础层命名为 `pkg/types`，在业务 Logic 中引入时将引发严重的**包名遮蔽与丑陋别名（Alias Hell）**；使用 `schema`（或跨服务消息流使用 `protocol`）能够实现职责泾渭分明且绝不冲突。
+> 2. **采用 `*x` 风格的核心价值**：短促精炼、杜绝 `maputil` 挤压拼接、彻底规避与 Go 1.21+ 官方标准库 `slices`、`maps`、`strings`、`time` 产生命名遮蔽（Shadowing）。
 
 ---
 

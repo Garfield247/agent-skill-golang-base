@@ -20,7 +20,7 @@ description: >-
 1. 🚨 **版本自适应感知先行**：
    - 动工前优先检查 `go.mod` 声明的 Go 版本；Go 1.22 以下环境启动 Goroutine 前必须显式进行循环变量拷贝（`item := item`）。
 2. 🚨 **pkg/ 一级收紧与二级嵌套 `*x` 扩展命名法**：
-   - `pkg/` 一级目录严格收敛为 7 大类（`enums`, `types`, `errorx`, `ctxdata`, `util`, `storage`, `middleware`）；
+   - `pkg/` 一级目录严格收敛为 7 大类（`enums`, `schema`, `errorx`, `ctxdata`, `util`, `storage`, `middleware`）；通用契约与模型使用 `schema`（坚决规避易与微服务框架内部 DTO 命名遮蔽的 `types` 反模式）；
    - 工具箱强制采用 `*x` 风格命名（`slicex`, `mapx`, `stringx`, `timex`, `convx`），规避单词挤压拼接，彻底杜绝与标准库同名遮蔽。
 3. 🚨 **iota 枚举预留首行 `0` 为 `Unknown`**：
    - 必须将枚举第 0 位声明为 `Unknown`，严禁将有效业务状态设为 `0`（防止未赋值结构体零值歧义）。
@@ -37,7 +37,7 @@ description: >-
 ## 2. 标准开发工作流 (Standard Workflow)
 
 1. **版本锁定**：感知 `go.mod` 对齐泛型与循环作用域；
-2. **结构建模**：在 `pkg/types/` 或领域包中确立强类型值对象，并配置选项模式；
+2. **结构建模**：在 `pkg/schema/` 或领域包中确立强类型通用契约与值对象，并配置选项模式；
 3. **安全编码**：纯计算沉淀至 `pkg/util/*x/`，防越界、防 UTF-8 中文截断乱码；
 4. **并发与错误**：`ctx` 作为第一参数透传，`%w` 包装错误，指针接收者全量对齐；
 5. **静态门禁**：运行 `go vet ./...`、`golangci-lint run` 确保零告警。
