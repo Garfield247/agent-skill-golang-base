@@ -1,0 +1,79 @@
+# pkg/ 基础层分层架构标准与 *x 工具包规范 (pkg Architecture & Utils)
+
+## 1. pkg/ 一级收紧与二级按需嵌套
+
+```text
+pkg/                                           # 全局公共基础设施与契约底座
+├── enums/                                     # 【一级收紧：领域枚举】(二级单层分文件，package enums)
+├── types/                                     # 【一级收紧：通用实体】(paging.go 分页实体)
+├── errorx/                                    # 【一级收紧：统一错误】(codes.go 错误码与因果包装)
+├── ctxdata/                                   # 【一级收紧：上下文层】(私有 Context Key 与类型安全 Getter/Setter)
+├── util/                                      # 【一级收紧：工具箱】(强制二级嵌套独立包，统一 *x 风格)
+│   ├── slicex/                                #     切片扩展：Chunk, Unique, Diff, SafeSubSlice
+│   ├── mapx/                                  #     字典扩展：KeyBy, GroupBy, Keys
+│   ├── stringx/                               #     字符串扩展：SafeTruncate(UTF-8), MaskPhone
+│   ├── timex/                                 #     时间扩展：StartOfDay, EndOfDay, 常量
+│   └── convx/                                 #     类型转换：SafeParseInt
+├── storage/                                   # 【一级收紧：存储连接池】(xdb, xredis)
+└── middleware/                                # 【一级收紧：中间件】(jwt, trace, recovery)
+```
+
+> **采用 `*x` 风格的核心价值**：短促精炼、杜绝 `maputil` 挤压拼接、彻底规避与 Go 1.21+ 官方标准库 `slices`、`maps`、`strings`、`time` 产生命名遮蔽（Shadowing）。
+
+---
+
+## 2. 核心切片与字典工具标杆实现
+
+### 2.1 `pkg/util/slicex` (分块防大 SQL)
+```go
+package slicex
+
+func Chunk[T any](items []T, size int) [][]T {
+    if size <= 0 || len(items) == 0 {
+        return nil
+    }
+    chunks := make([][]T, 0, (len(items)+size-1)/size)
+    for i := 0; i < len(items); i += size {
+        end := i + size
+        if end > len(items) {
+            end = len(items)
+        }
+        chunks = append(chunks, items[i:end])
+    }
+    return chunks
+}
+```
+
+### 2.2 `pkg/util/mapx` (切片转字典索引)
+```go
+package mapx
+
+func KeyBy[K comparable, T any](items []T, keyFn func(T) K) map[K]T {
+    res := make(map[K]T, len(items))
+    for _, item := range items {
+        res[keyFn(item)] = item
+    }
+    return res
+}
+```
+
+### 2.3 `pkg/util/stringx` (多字节与 Emoji 安全截断)
+- ❌ **直接按字节切片 `str[:30]`**：中文或 Emoji 码点会被从中间粗暴切断，产生乱码（）并导致 MySQL utf8mb4 插入异常；
+- ❌ **直接切片 `[]rune(str)[:30]`**：字符串长度不足 30 时触发 `panic: runtime error: slice bounds out of range`！
+- ✅ **标杆生产级实现**：
+```go
+package stringx
+
+// SafeTruncate 安全截断多字节 UTF-8 与 Emoji 字符串，防越界 Panic、防乱码残缺
+func SafeTruncate(s string, maxRunes int, suffix string) string {
+    if maxRunes <= 0 {
+        return ""
+    }
+    runes := []rune(s)
+    if len(runes) <= maxRunes {
+        return s
+    }
+    return string(runes[:maxRunes]) + suffix
+}
+```
+
