@@ -1,7 +1,7 @@
 ---
 name: golang-base
 description: >-
-  地道 Go 语言核心开发规范技能。以现代 Go 1.20+ 为演进基调，具备完备的 go.mod 版本自适应决策机制。
+  地道 Go 1.20+ 核心开发规范技能（自适应 go.mod 版本）。当任务涉及任何 *.go 源码编写、重构、并发控制、错误处理或指针/切片操作时自动激活。
   涵盖时间格式化标准与常量定义规范、常量与 iota 枚举设计铁律 (防零值歧义、杜绝魔法值)、
   代码封装原则、pkg 一级分类收紧与二级嵌套标准、核心工具包规范 (slicex/mapx/stringx/timex)、
   Channel 所有权原则、Goroutine 泄漏防范、errgroup 并发协同、错误包装 (fmt.Errorf %w)、
