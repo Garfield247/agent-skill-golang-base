@@ -6,7 +6,8 @@
 pkg/                                           # 全局公共基础设施与契约底座
 ├── enums/                                     # 【一级收紧：领域枚举】(二级单层分文件，package enums)
 ├── schema/                                    # 【一级收紧：通用契约模型】(paging.go 分页实体, filter.go 过滤模型)
-├── errorx/                                    # 【一级收紧：统一错误】(codes.go 错误码与因果包装)
+├── errorx/                                    # 【一级收紧：统一错误】(codes.go 强类型 BusinessError 与状态码字典)
+├── xhttp/                                     # 【一级收紧：HTTP 响应门面】(response.go 统一信封 BaseResponse 与白名单脱敏)
 ├── ctxdata/                                   # 【一级收紧：上下文层】(私有 Context Key 与类型安全 Getter/Setter)
 ├── util/                                      # 【一级收紧：工具箱】(强制二级嵌套独立包，统一 *x 风格)
 │   ├── slicex/                                #     切片扩展：Chunk, Unique, Diff, SafeSubSlice
